@@ -29,7 +29,7 @@ a{color:var(--primary)}
 h1{margin:0;font-size:clamp(28px,5.6vw,40px);line-height:1.32;font-weight:700;letter-spacing:-.03em}
 h1 em{font-style:normal;color:var(--primary)}
 .lead{margin:16px 0 0;max-width:620px;font-size:16px;line-height:1.85;color:var(--text-2)}
-.sheet{background:var(--sheet);border-radius:32px;padding:32px 28px 48px;box-shadow:0 -18px 48px rgba(22,33,58,.10),0 18px 48px rgba(22,33,58,.10)}
+.sheet{background:var(--sheet);border-radius:32px;padding:40px 0 56px;box-shadow:0 -18px 48px rgba(22,33,58,.10),0 18px 48px rgba(22,33,58,.10)}
 .line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .card{background:var(--tint);border:1px solid var(--tint-line);border-radius:var(--r-lg);transition:background-color .2s ease}
 .line .card:hover{background:var(--tint-hover)}
@@ -43,7 +43,7 @@ h1 em{font-style:normal;color:var(--primary)}
 main{padding:12px 0 0}
 section{position:relative;padding:28px 0 0;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:16px;align-items:start}
 section:not(:last-of-type)::before{content:'';position:absolute;left:15px;top:66px;bottom:-22px;border-left:2px dashed var(--primary-line)}
-.num{position:relative;z-index:1;font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#fff;font-family:'Syne','IBM Plex Sans KR',sans-serif;font-size:15px;font-weight:800}
+.num{position:relative;z-index:1;font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#fff;font-size:15px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 h2{margin:0 0 12px;font-size:18px;line-height:32px;font-weight:700;letter-spacing:-.01em}
 h2+.sub{margin-top:-10px}
 .sub{margin:0 0 12px;font-size:13px;color:var(--text-3)}
@@ -73,9 +73,10 @@ textarea:focus{outline:none;border-color:var(--primary-line);box-shadow:0 0 0 3p
 .caution{margin:24px 0 0;padding-left:48px;font-size:13px;color:var(--text-3)}
 footer{margin-top:96px;color:var(--text);overflow:hidden}
 footer .page{padding-top:24px;padding-bottom:32px}
-.wordmark{margin:0;font-family:'Syne','IBM Plex Sans KR',sans-serif;font-size:clamp(48px,13vw,120px);line-height:.9;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.wordmark{margin:0;font-family:'Syne','IBM Plex Sans KR',sans-serif;font-size:80px;line-height:.9;display:inline-block;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.wm{margin:0;overflow:hidden}
 .copy{margin:28px 0 0;font-size:13px;color:var(--text-3)}
-@media(max-width:600px){.sheet{border-radius:24px;padding:24px 16px 40px}.line,.out{grid-template-columns:minmax(0,1fr)}.btn{flex:1 1 auto}section{column-gap:12px}.caution{padding-left:44px}.step{padding:14px}}
+@media(max-width:600px){.sheet{border-radius:24px;padding:28px 0 40px}.line,.out{grid-template-columns:minmax(0,1fr)}.btn{flex:1 1 auto}section{column-gap:12px}.caution{padding-left:44px}.step{padding:14px}}
 @media(prefers-reduced-motion:reduce){.btn,.lang button,.card{transition:none}}
 </style>
 </head>
@@ -89,7 +90,9 @@ footer .page{padding-top:24px;padding-bottom:32px}
     <h1 data-t="title">내가 원하는 업무,<br>앱이 할까 에이전트가 할까?</h1>
     <p class="lead" data-t="lead">자동화하고 싶은 일을 앱이 할 일과 에이전트가 할 일로 나눠 보세요.</p>
   </div>
-  <div class="sheet">
+</div>
+<div class="sheet">
+  <div class="page">
     <div class="line">
       <div class="card app"><span class="tag gray" data-t="sameK">매번 똑같은 일</span><b data-t="app">앱</b><p data-t="appD">Claude Code나 Codex로 만들어서 버튼 하나로 돌려요</p></div>
       <div class="card agent"><span class="tag blue" data-t="diffK">매번 다른 일</span><b data-t="agent">에이전트</b><p data-t="agentD">Claude나 ChatGPT에게 그때그때 맡겨요</p></div>
@@ -155,7 +158,7 @@ footer .page{padding-top:24px;padding-bottom:32px}
 </main>
   </div>
 </div>
-<footer><div class="page"><p class="wordmark">HAJAE_LOG.</p><p class="copy">© 2026 hajae_log</p></div></footer>
+<footer><div class="page"><p class="wm"><span class="wordmark" id="wm">HAJAE_LOG.</span></p><p class="copy">© 2026 hajae_log</p></div></footer>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
 {
@@ -274,6 +277,11 @@ for (const id of ['goClaude','goGpt']) $(id).addEventListener('click', () => cop
 for (const id of ['agClaude','agGpt']) $(id).addEventListener('click', () => copy($('agentTxt').dataset.v || '', null));
 for (const id of ['apCode','apCodex']) $(id).addEventListener('click', () => copy($('appTxt').dataset.v || '', $('n4')));
 setLang(L); syncAsk();
+const wm = $('wm');
+const fit = () => { const w = wm.parentElement.clientWidth; if (!w) return; wm.style.fontSize = '100px'; const r = wm.getBoundingClientRect().width; if (r) wm.style.fontSize = (100 * w / r).toFixed(2) + 'px'; };
+const wmo = new ResizeObserver(fit); wmo.observe(wm.parentElement);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+fit();
 }
 </script>
 </body>
