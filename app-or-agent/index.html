@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>앱일까 에이전트일까</title>
+<meta name="claude:search" content="자동화하고 싶은 일을 적으면 Claude나 ChatGPT가 단계를 나눠 앱이 할 일과 에이전트가 할 일로 구분해 주는 도구 페이지. 결과를 붙여 넣으면 에이전트 요청문과 Claude Code·Codex용 앱 만들기 요청문을 각각 보내는 버튼이 나온다. 연한 회청색 바탕에 흰 카드, 파란 버튼으로 된 3단계 워크시트이고 한국어와 영어로 바꿔 볼 수 있다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Syne:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F4F6FA,#0F1013);--surface:light-dark(#FFFFFF,#17191E);--text:light-dark(#16213A,#ECEEF2);--text-2:light-dark(#5B6478,#A3A9B5);--text-3:light-dark(#6E7789,#8C929E);--text-4:light-dark(#B3BACA,#50555F);
+--border:light-dark(#E4E8F0,#262A31);--border-strong:light-dark(#D3D9E5,#333842);--row:light-dark(#F7F8FB,#1C1F25);
+--primary:light-dark(#1F5BFF,#6E9BFF);--primary-hover:light-dark(#1449E0,#8CB0FF);--primary-weak:light-dark(#EEF3FF,rgba(110,155,255,.14));--primary-line:light-dark(#C9D7FF,rgba(110,155,255,.38));
+--gray-weak:light-dark(#F1F3F7,#22252B);--foot-bg:light-dark(#16213A,#17191E);--foot-text:#ECEEF2;
+--r-sm:8px;--r-md:10px;--r-lg:14px;--r-xl:20px;--shadow:0 1px 2px rgba(22,33,58,.04),0 4px 16px rgba(22,33,58,.05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 'Pretendard Variable',Pretendard,'IBM Plex Sans KR','Apple SD Gothic Neo',-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--primary)}
+.page{max-width:880px;margin:0 auto;padding:0 20px}
+.gnb{position:sticky;top:0;z-index:20;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 880px) / 2 + 20px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.logo{font-family:'Syne','IBM Plex Sans KR',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.lang{display:flex;align-items:center;gap:2px;font-family:'Syne','IBM Plex Sans KR',sans-serif;font-size:13px;font-weight:800;letter-spacing:.02em}
+.lang i{font-style:normal;font-weight:400;color:var(--text-4)}
+.lang button{min-width:40px;min-height:44px;border:0;background:transparent;color:var(--text-3);font:inherit;cursor:pointer;transition:color .15s}
+.lang button[aria-pressed=true]{color:var(--text)}
+.hero{padding:40px 0 8px}
+h1{margin:0;font-size:clamp(28px,5.6vw,40px);line-height:1.32;font-weight:700;letter-spacing:-.03em}
+h1 em{font-style:normal;color:var(--primary)}
+.lead{margin:16px 0 0;max-width:620px;font-size:16px;line-height:1.85;color:var(--text-2)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:28px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.line .card{padding:20px}
+.tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px;border:1px solid}
+.tag.gray{background:var(--gray-weak);border-color:var(--border-strong);color:var(--text-2)}
+.tag.blue{background:var(--primary-weak);border-color:var(--primary-line);color:var(--primary)}
+.line b{display:block;margin:12px 0 4px;font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.line .agent b{color:var(--primary)}
+.line p{margin:0;font-size:14px;color:var(--text-2)}
+main{padding:24px 0 0}
+section{position:relative;padding:28px 0 0;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:16px;align-items:start}
+section:not(:last-of-type)::before{content:'';position:absolute;left:15px;top:66px;bottom:-22px;border-left:2px dashed var(--primary-line)}
+.num{position:relative;z-index:1;font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#fff;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+h2{margin:0 0 12px;font-size:18px;line-height:32px;font-weight:700;letter-spacing:-.01em}
+h2+.sub{margin-top:-10px}
+.sub{margin:0 0 12px;font-size:13px;color:var(--text-3)}
+.step{padding:16px}
+textarea{width:100%;min-height:140px;padding:12px 14px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:16px;line-height:1.6;resize:vertical;field-sizing:content}
+textarea::placeholder{color:var(--text-4)}
+textarea:focus{outline:none;border-color:var(--primary-line);box-shadow:0 0 0 3px var(--primary-weak)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.step>.row:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .15s}
+.btn:hover{background:var(--row)}
+.btn.main{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 2px 6px rgba(31,91,255,.25)}
+.btn.main:hover{background:var(--primary-hover)}
+.btn.text{background:var(--primary-weak);border-color:transparent;color:var(--primary)}
+.btn:focus-visible,.lang button:focus-visible{outline:3px solid var(--primary-line);outline-offset:2px}
+.btn[aria-disabled=true],.btn:disabled{background:var(--gray-weak);border-color:var(--gray-weak);color:var(--text-4);box-shadow:none;pointer-events:none}
+.btn[aria-disabled=true] .ic path,.btn:disabled .ic{opacity:.45}
+.ic{width:18px;height:18px;flex:none}
+.btn.main .ic path{fill:#fff}
+.note{margin:10px 0 0;font-size:13px;color:var(--text-3)}.note:empty{display:none}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.box{padding:16px;background:var(--row);border:1px solid var(--border);border-radius:var(--r-lg)}
+.box h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.box pre{white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.6;color:var(--text-2);margin:0 0 4px;max-height:260px;overflow:auto}
+.caution{margin:24px 0 0;padding-left:48px;font-size:13px;color:var(--text-3)}
+footer{margin-top:96px;background:var(--foot-bg);color:var(--foot-text);overflow:hidden}
+footer .page{padding-top:56px;padding-bottom:28px}
+.wordmark{margin:0;font-family:'Syne','IBM Plex Sans KR',sans-serif;font-size:clamp(48px,13vw,120px);line-height:.9;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.copy{margin:32px 0 0;font-size:13px;color:#A3A9B5}
+@media(max-width:600px){.line,.out{grid-template-columns:minmax(0,1fr)}.btn{flex:1 1 auto}section{column-gap:12px}.caution{padding-left:44px}.step{padding:14px}}
+@media(prefers-reduced-motion:reduce){.btn,.lang button{transition:none}}
+</style>
+</head>
+<body>
+<header class="gnb">
+  <span class="logo">hajae_log</span>
+  <div class="lang" role="group" aria-label="Language"><button type="button" id="lKo" aria-pressed="true">KO</button><i aria-hidden="true">|</i><button type="button" id="lEn" aria-pressed="false">EN</button></div>
+</header>
+<div class="page">
+  <div class="hero">
+    <h1 data-t="title">내가 원하는 업무,<br>앱이 할까 에이전트가 할까?</h1>
+    <p class="lead" data-t="lead">자동화하고 싶은 일을 앱이 할 일과 에이전트가 할 일로 나눠 보세요.</p>
+    <div class="line">
+      <div class="card app"><span class="tag gray" data-t="sameK">매번 똑같은 일</span><b data-t="app">앱</b><p data-t="appD">Claude Code나 Codex로 만들어서 버튼 하나로 돌려요</p></div>
+      <div class="card agent"><span class="tag blue" data-t="diffK">매번 다른 일</span><b data-t="agent">에이전트</b><p data-t="agentD">Claude나 ChatGPT에게 그때그때 맡겨요</p></div>
+    </div>
+  </div>
+<main>
+
+  <section>
+    <i class="num" aria-hidden="true">1</i>
+    <div>
+    <h2><span data-t="s1">자동화하고 싶은 일을 자유롭게 작성</span></h2>
+    <div class="card step">
+    <textarea id="task" data-ph="ph1" placeholder="예: 매주 회의록 정리해서 팀에 공유하는 일. 녹음 파일 받기, 받아 적기, 결정 사항 뽑기, 노션에 올리기…"></textarea>
+    </div>
+    </div>
+  </section>
+  <section>
+    <i class="num" aria-hidden="true">2</i>
+    <div>
+    <h2><span data-t="s2">AI에게 역할 구분 요청</span></h2>
+    <p class="sub" data-t="s2sub">1번을 작성해야 실행 가능합니다</p>
+    <div class="card step">
+    <div class="row">
+      <a class="btn main" id="goClaude" href="https://claude.ai/new" target="_blank" rel="noopener" aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><span data-t="askClaude">Claude에게 요청</span></a>
+      <a class="btn" id="goGpt" href="https://chatgpt.com/" target="_blank" rel="noopener" aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg><span data-t="askGpt">ChatGPT에게 요청</span></a>
+      <button class="btn text" id="copyQ" type="button" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span data-t="copyQ">질문만 복사</span></button>
+    </div>
+    <p class="note" id="n2"></p>
+    </div>
+    </div>
+  </section>
+  <section>
+    <i class="num" aria-hidden="true">3</i>
+    <div>
+    <h2><span data-t="s3">프롬프트로 각자 요청</span></h2>
+    <div class="card step">
+    <textarea id="res" data-ph="ph3" placeholder="AI 답변 전체를 여기에 붙여 넣기"></textarea>
+    <p class="note" id="n3"></p>
+    <div class="out" id="out" hidden>
+      <div class="box agent">
+        <h3 data-t="boxAgent">에이전트에게 요청</h3>
+        <pre id="agentTxt"></pre>
+        <div class="row">
+          <a class="btn main" id="agClaude" href="https://claude.ai/new" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><span data-t="askClaude">Claude에게 요청</span></a>
+          <a class="btn" id="agGpt" href="https://chatgpt.com/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg><span data-t="askGpt">ChatGPT에게 요청</span></a>
+        </div>
+      </div>
+      <div class="box app">
+        <h3 data-t="boxApp">앱으로 만들기</h3>
+        <pre id="appTxt"></pre>
+        <div class="row">
+          <a class="btn main" id="apCode" href="https://claude.ai/code" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><span data-t="askCode">Claude Code에게 요청</span></a>
+          <a class="btn" id="apCodex" href="https://chatgpt.com/codex" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg><span data-t="askCodex">Codex에게 요청</span></a>
+        </div>
+        <p class="note" id="n4"></p>
+      </div>
+    </div>
+    </div>
+    </div>
+  </section>
+  <p class="caution">* <span data-t="foot">AI가 나눈 결과는 출발점이에요. 실제로 돌리기 전에 한 번 확인하고 쓰세요.</span></p>
+</main>
+</div>
+<footer><div class="page"><p class="wordmark">hajae_log</p><p class="copy">© 2026 hajae_log</p></div></footer>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const T = {
+  ko: {
+    title: '내가 원하는 업무,<br>앱이 할까 에이전트가 할까?',
+    lead: '자동화하고 싶은 일을 앱이 할 일과 에이전트가 할 일로 나눠 보세요.',
+    sameK: '매번 똑같은 일', app: '앱', appD: 'Claude Code나 Codex로 만들어서 버튼 하나로 돌려요',
+    diffK: '매번 다른 일', agent: '에이전트', agentD: 'Claude나 ChatGPT에게 그때그때 맡겨요',
+    s1: '자동화하고 싶은 일을 자유롭게 작성', ph1: '예: 매주 회의록 정리해서 팀에 공유하는 일. 녹음 파일 받기, 받아 적기, 결정 사항 뽑기, 노션에 올리기…',
+    s2: 'AI에게 역할 구분 요청', s2sub: '1번을 작성해야 실행 가능합니다',
+    askClaude: 'Claude에게 요청', askGpt: 'ChatGPT에게 요청', copyQ: '질문만 복사',
+    s3: '프롬프트로 각자 요청', ph3: 'AI 답변 전체를 여기에 붙여 넣기',
+    boxAgent: '에이전트에게 요청', boxApp: '앱으로 만들기', askCode: 'Claude Code에게 요청', askCodex: 'Codex에게 요청',
+    foot: 'AI가 나눈 결과는 출발점이에요. 실제로 돌리기 전에 한 번 확인하고 쓰세요.',
+    copied: '복사했어요. 열린 창이 비어 있으면 붙여 넣기 하세요.', copyFail: '복사가 안 됐어요. 열린 창에 내용이 채워졌는지 확인해 주세요.',
+    noMark: '에이전트·앱 구분 표시가 보이지 않아요. AI 답변 전체를 붙여 넣었는지 확인해 주세요.',
+    noAgent: '에이전트 몫이 없어요.', noApp: '앱 몫이 없어요.'
+  },
+  en: {
+    title: 'The work you want done:<br>app or agent?',
+    lead: 'Split what you want to automate into app work and agent work.',
+    sameK: 'Same every time', app: 'App', appD: 'Build it with Claude Code or Codex, then run it with one click',
+    diffK: 'Different every time', agent: 'Agent', agentD: 'Hand it to Claude or ChatGPT each time',
+    s1: 'Write freely what you want to automate', ph1: 'e.g. Turning weekly meeting recordings into notes: get the audio, transcribe it, pull out decisions, post to Notion…',
+    s2: 'Ask AI to split the roles', s2sub: 'Fill in step 1 first',
+    askClaude: 'Ask Claude', askGpt: 'Ask ChatGPT', copyQ: 'Copy prompt only',
+    s3: 'Send each prompt', ph3: "Paste the AI's whole answer here",
+    boxAgent: 'Ask an agent', boxApp: 'Build an app', askCode: 'Ask Claude Code', askCodex: 'Ask Codex',
+    foot: 'Treat the split as a starting point. Check it before you run anything.',
+    copied: 'Copied. If the new window is empty, just paste.', copyFail: "Couldn't copy. Check that the new window was filled in.",
+    noMark: "Can't find the agent/app markers. Make sure you pasted the AI's whole answer.",
+    noAgent: 'Nothing for an agent.', noApp: 'Nothing for an app.'
+  }
+};
+let L = 'ko';
+try { L = localStorage.getItem('lang') || ((navigator.language || '').startsWith('ko') ? 'ko' : 'en'); } catch { L = (navigator.language || '').startsWith('ko') ? 'ko' : 'en'; }
+const P = {
+  ko: t => `업무 자동화를 같이 설계해 주세요. 아래는 제가 자동화하고 싶은 일이에요.
+
+"""
+${t}
+"""
+
+기준선: 매번 똑같이 반복되는 일은 '앱'(Claude Code나 Codex로 만드는 작은 프로그램)이 하고, 매번 내용이나 판단이 달라지는 일은 '에이전트'(Claude, ChatGPT 같은 AI)가 해요. 제가 직접 확인하거나 결정해야 하는 일은 '나'로 둬요.
+
+1. 이 일을 5~10단계로 나누고, 단계마다 앱 / 에이전트 / 나 중 하나와 이유를 한 줄로 표에 적어 주세요.
+2. 표 아래에 요청문 두 개를 써 주세요. 표시줄 ===AGENT===, ===APP===, ===END=== 는 글자 그대로 넣어 주세요.
+===AGENT===
+에이전트에게 그대로 붙여 넣을 요청문. 에이전트 단계만, 무엇을 받아서 무엇을 돌려줄지.
+===APP===
+Claude Code나 Codex에 그대로 붙여 넣을 앱 만들기 요청문. 앱 단계만, 화면과 입력·출력, 처음엔 꼭 필요한 기능만.
+===END===`,
+  en: t => `Help me design an automation. Here's the work I want to automate:
+
+"""
+${t}
+"""
+
+The line: work that's the same every time goes to an "app" (a small program built with Claude Code or Codex). Work whose content or judgment changes every time goes to an "agent" (an AI like Claude or ChatGPT). Anything I must check or decide myself stays "me".
+
+1. Split this into 5-10 steps in a table, marking each step app / agent / me with a one-line reason.
+2. Under the table, write two requests. Keep the marker lines ===AGENT===, ===APP===, ===END=== exactly as written.
+===AGENT===
+A request I can paste straight into an agent: only the agent steps, what it gets and what it returns.
+===APP===
+A request I can paste straight into Claude Code or Codex to build the app: only the app steps, its screen, inputs and outputs, minimum features first.
+===END===`
+};
+const lang = t => /[\uac00-\ud7a3]/.test(t) ? 'ko' : 'en';
+const prompt = () => { const t = $('task').value.trim(); return t ? P[lang(t)](t) : ''; };
+const qurl = (base, q) => base + '?q=' + encodeURIComponent(q);
+async function copy(text, note) {
+  try { await navigator.clipboard.writeText(text); if (note) note.textContent = T[L].copied; }
+  catch { if (note) note.textContent = T[L].copyFail; }
+}
+function setLang(l) {
+  L = l; try { localStorage.setItem('lang', l); } catch {}
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = T[l][e.dataset.t]; });
+  document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = T[l][e.dataset.ph]; });
+  $('lKo').setAttribute('aria-pressed', l === 'ko'); $('lEn').setAttribute('aria-pressed', l === 'en');
+  $('n2').textContent = ''; $('n4').textContent = '';
+  syncRes();
+}
+function syncAsk() {
+  const q = prompt(), on = !!q;
+  for (const id of ['goClaude','goGpt']) $(id).setAttribute('aria-disabled', on ? 'false' : 'true');
+  $('copyQ').disabled = !on;
+  $('goClaude').href = on ? qurl('https://claude.ai/new', q) : 'https://claude.ai/new';
+  $('goGpt').href = on ? qurl('https://chatgpt.com/', q) : 'https://chatgpt.com/';
+}
+function part(text, a, b) {
+  const i = text.indexOf(a); if (i < 0) return '';
+  const rest = text.slice(i + a.length), j = rest.indexOf(b);
+  return (j < 0 ? rest : rest.slice(0, j)).replace(/^[`\s]+|[`\s]+$/g, '').trim();
+}
+function syncRes() {
+  const r = $('res').value;
+  const ag = part(r, '===AGENT===', '===APP==='), ap = part(r, '===APP===', '===END===');
+  $('out').hidden = !(ag || ap);
+  $('n3').textContent = r.trim() && !(ag || ap) ? T[L].noMark : '';
+  $('agentTxt').textContent = ag || T[L].noAgent;
+  $('appTxt').textContent = ap || T[L].noApp;
+  $('agClaude').href = ag ? qurl('https://claude.ai/new', ag) : 'https://claude.ai/new';
+  $('agGpt').href = ag ? qurl('https://chatgpt.com/', ag) : 'https://chatgpt.com/';
+  $('agentTxt').dataset.v = ag; $('appTxt').dataset.v = ap;
+}
+$('task').addEventListener('input', syncAsk);
+$('res').addEventListener('input', syncRes);
+$('lKo').addEventListener('click', () => setLang('ko'));
+$('lEn').addEventListener('click', () => setLang('en'));
+$('copyQ').addEventListener('click', () => copy(prompt(), $('n2')));
+for (const id of ['goClaude','goGpt']) $(id).addEventListener('click', () => copy(prompt(), $('n2')));
+for (const id of ['agClaude','agGpt']) $(id).addEventListener('click', () => copy($('agentTxt').dataset.v || '', null));
+for (const id of ['apCode','apCodex']) $(id).addEventListener('click', () => copy($('appTxt').dataset.v || '', $('n4')));
+setLang(L); syncAsk();
+}
+</script>
+</body>
+</html>
