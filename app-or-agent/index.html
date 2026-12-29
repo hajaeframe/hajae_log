@@ -63,6 +63,17 @@ textarea:focus{outline:none;border-color:var(--primary-line);box-shadow:0 0 0 3p
 .ic{width:18px;height:18px;flex:none}
 .btn.main .ic path{fill:#fff}
 .note{margin:10px 0 0;font-size:13px;color:var(--text-3)}.note:empty{display:none}
+.note.err{color:light-dark(#C23A2F,#FF8A80)}
+.fine{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--text-3)}.fine:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--primary-line);background:var(--primary-weak);color:var(--primary);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.chip:focus-visible{outline:3px solid var(--primary-line);outline-offset:2px}
+.desc{margin:0 0 10px;font-size:13px;color:var(--text-2)}
+section.todo .num{background:var(--gray-weak);color:var(--text-3)}
+section.done .num{background:var(--primary);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:min(460px,90vw);padding:12px 18px;border-radius:12px;background:var(--text);color:var(--bg);font-size:14px;font-weight:600;box-shadow:0 2px 6px rgba(22,33,58,.08),0 12px 32px rgba(22,33,58,.16);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
 .box{display:flex;flex-direction:column;padding:18px;background:var(--surface);border:1px solid var(--tint-line);border-radius:var(--r-lg)}
 .box .tag{align-self:flex-start;margin-bottom:10px}
@@ -99,20 +110,22 @@ footer .page{padding-top:24px;padding-bottom:32px}
     </div>
 <main>
 
-  <section>
+  <section id="st1">
     <i class="num" aria-hidden="true">1</i>
     <div>
     <h2><span data-t="s1">자동화하고 싶은 일을 자유롭게 작성</span></h2>
     <div class="card step">
+    <div class="chips" id="chips"></div>
     <textarea id="task" data-ph="ph1" placeholder="예: 매주 회의록 정리해서 팀에 공유하는 일. 녹음 파일 받기, 받아 적기, 결정 사항 뽑기, 노션에 올리기…"></textarea>
+    <p class="fine"><span data-t="sendNote">버튼을 누르면 입력한 내용이 질문에 담겨 Claude 또는 ChatGPT로 넘어가요.</span> <span id="privacy" data-t="privacy"></span></p>
     </div>
     </div>
   </section>
-  <section>
+  <section id="st2" class="todo">
     <i class="num" aria-hidden="true">2</i>
     <div>
     <h2><span data-t="s2">AI에게 역할 구분 요청</span></h2>
-    <p class="sub" data-t="s2sub">1번을 작성해야 실행 가능합니다</p>
+    <p class="sub" id="s2sub" data-t="s2sub">1번을 작성해야 실행 가능합니다</p>
     <div class="card step">
     <div class="row">
       <a class="btn main" id="goClaude" href="https://claude.ai/new" target="_blank" rel="noopener" aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><span data-t="askClaude">Claude에게 요청</span></a>
@@ -123,10 +136,11 @@ footer .page{padding-top:24px;padding-bottom:32px}
     </div>
     </div>
   </section>
-  <section>
+  <section id="st3" class="todo">
     <i class="num" aria-hidden="true">3</i>
     <div>
     <h2><span data-t="s3">프롬프트로 각자 요청</span></h2>
+    <p class="sub" data-t="s3sub">AI 답변을 붙여 넣으면 에이전트용·앱용 요청으로 갈라져요.</p>
     <div class="card step">
     <textarea id="res" data-ph="ph3" placeholder="AI 답변 전체를 여기에 붙여 넣기"></textarea>
     <p class="note" id="n3"></p>
@@ -134,6 +148,7 @@ footer .page{padding-top:24px;padding-bottom:32px}
       <div class="box agent">
         <span class="tag blue" data-t="diffK">매번 다른 일</span>
         <h3 data-t="boxAgent">에이전트에게 요청</h3>
+        <p class="desc" data-t="descAgent">Claude나 ChatGPT 새 대화에 이 요청을 그대로 보내면 돼요.</p>
         <pre id="agentTxt"></pre>
         <div class="row">
           <a class="btn main" id="agClaude" href="https://claude.ai/new" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><span data-t="askClaude">Claude에게 요청</span></a>
@@ -143,13 +158,13 @@ footer .page{padding-top:24px;padding-bottom:32px}
       <div class="box app">
         <span class="tag gray" data-t="sameK">매번 똑같은 일</span>
         <h3 data-t="boxApp">앱으로 만들기</h3>
+        <p class="desc" data-t="descApp">Claude Code나 Codex에 붙여 넣으면 이 일을 하는 작은 앱을 만들어 줘요.</p>
         <pre id="appTxt"></pre>
         <div class="row">
           <a class="btn main" id="apCode" href="https://claude.ai/code" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><span data-t="askCode">Claude Code에게 요청</span></a>
           <a class="btn" id="apCodex" href="https://chatgpt.com/codex" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg><span data-t="askCodex">Codex에게 요청</span></a>
         </div>
-        <p class="note" id="n4"></p>
-      </div>
+              </div>
     </div>
     </div>
     </div>
@@ -158,6 +173,7 @@ footer .page{padding-top:24px;padding-bottom:32px}
 </main>
   </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer><div class="page"><p class="wm"><span class="wordmark" id="wm">HAJAE_LOG.</span></p><p class="copy">© 2026 hajae_log</p></div></footer>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
@@ -170,14 +186,21 @@ const T = {
     sameK: '매번 똑같은 일', app: '앱', appD: 'Claude Code나 Codex로 만들어서 버튼 하나로 돌려요',
     diffK: '매번 다른 일', agent: '에이전트', agentD: 'Claude나 ChatGPT에게 그때그때 맡겨요',
     s1: '자동화하고 싶은 일을 자유롭게 작성', ph1: '예: 매주 회의록 정리해서 팀에 공유하는 일. 녹음 파일 받기, 받아 적기, 결정 사항 뽑기, 노션에 올리기…',
-    s2: 'AI에게 역할 구분 요청', s2sub: '1번을 작성해야 실행 가능합니다',
+    sendNote: '버튼을 누르면 입력한 내용이 질문에 담겨 Claude 또는 ChatGPT로 넘어가요.', privacy: '',
+    s2: 'AI에게 역할 구분 요청', s2sub: '1번을 작성해야 실행 가능합니다', s2ready: '버튼을 누르면 Claude나 ChatGPT가 열리고 질문이 복사돼요. 입력칸이 비어 있으면 붙여 넣어 주세요.',
     askClaude: 'Claude에게 요청', askGpt: 'ChatGPT에게 요청', copyQ: '질문만 복사',
-    s3: '프롬프트로 각자 요청', ph3: 'AI 답변 전체를 여기에 붙여 넣기',
+    backHint: 'AI 답변이 나오면 전체를 복사해서 이 페이지로 돌아와 3번에 붙여 넣어 주세요.',
+    s3: '프롬프트로 각자 요청', s3sub: 'AI 답변을 붙여 넣으면 에이전트용·앱용 요청으로 갈라져요.',
+    ph3: 'AI 답변 전체를 여기에 붙여 넣기\n\n예)\n===AGENT===\n에이전트에게 보낼 요청\n===APP===\n앱 만들기 요청\n===END===',
     boxAgent: '에이전트에게 요청', boxApp: '앱으로 만들기', askCode: 'Claude Code에게 요청', askCodex: 'Codex에게 요청',
+    descAgent: 'Claude나 ChatGPT 새 대화에 이 요청을 그대로 보내면 돼요.', descApp: 'Claude Code나 Codex에 붙여 넣으면 이 일을 하는 작은 앱을 만들어 줘요.',
     foot: 'AI가 나눈 결과는 출발점이에요. 실제로 돌리기 전에 한 번 확인하고 쓰세요.',
-    copied: '복사했어요. 열린 창이 비어 있으면 붙여 넣기 하세요.', copyFail: '복사가 안 됐어요. 열린 창에 내용이 채워졌는지 확인해 주세요.',
-    noMark: '에이전트·앱 구분 표시가 보이지 않아요. AI 답변 전체를 붙여 넣었는지 확인해 주세요.',
-    noAgent: '에이전트 몫이 없어요.', noApp: '앱 몫이 없어요.'
+    copied: '복사했어요. 열린 창이 비어 있으면 붙여 넣어 주세요.', copiedApp: '복사했어요, 붙여 넣어 주세요', copyFail: '복사가 안 됐어요. 요청문을 길게 눌러 직접 복사해 주세요.',
+    noMark: '구분자를 못 찾았어요. AI 답변 전체를 그대로 붙여 넣어 주세요.',
+    noAgent: '에이전트 몫이 없어요.', noApp: '앱 몫이 없어요.',
+    chips: [['회의록 정리', '매주 회의 녹음을 받아서 받아 적고, 결정 사항과 할 일을 뽑아서 팀 노션에 올리는 일.'],
+            ['블로그 글쓰기', '체험단 블로그 글 하나 올릴 때마다 가이드 읽기, 사진 고르기, 대표 이미지 만들기, 글 쓰기, 캡션 쓰기를 하는 일.'],
+            ['예약 발행', '만들어 둔 인스타 게시물과 릴스를 정해 둔 요일과 시간에 맞춰 예약해서 올리는 일.']]
   },
   en: {
     title: 'The work you want done:<br>app or agent?',
@@ -185,18 +208,36 @@ const T = {
     sameK: 'Same every time', app: 'App', appD: 'Build it with Claude Code or Codex, then run it with one click',
     diffK: 'Different every time', agent: 'Agent', agentD: 'Hand it to Claude or ChatGPT each time',
     s1: 'Write freely what you want to automate', ph1: 'e.g. Turning weekly meeting recordings into notes: get the audio, transcribe it, pull out decisions, post to Notion…',
-    s2: 'Ask AI to split the roles', s2sub: 'Fill in step 1 first',
+    sendNote: 'When you tap a button, what you wrote goes to Claude or ChatGPT inside the prompt.', privacy: '',
+    s2: 'Ask AI to split the roles', s2sub: 'Fill in step 1 first', s2ready: 'Tapping a button opens Claude or ChatGPT and copies the prompt. If the box is empty, just paste.',
     askClaude: 'Ask Claude', askGpt: 'Ask ChatGPT', copyQ: 'Copy prompt only',
-    s3: 'Send each prompt', ph3: "Paste the AI's whole answer here",
+    backHint: "When the AI answers, copy the whole answer, come back here and paste it into step 3.",
+    s3: 'Send each prompt', s3sub: 'Paste the AI answer and it splits into an agent request and an app request.',
+    ph3: "Paste the AI's whole answer here\n\ne.g.\n===AGENT===\nRequest for the agent\n===APP===\nRequest to build the app\n===END===",
     boxAgent: 'Ask an agent', boxApp: 'Build an app', askCode: 'Ask Claude Code', askCodex: 'Ask Codex',
+    descAgent: 'Send this request as is in a new Claude or ChatGPT chat.', descApp: 'Paste it into Claude Code or Codex and it builds a small app for this work.',
     foot: 'Treat the split as a starting point. Check it before you run anything.',
-    copied: 'Copied. If the new window is empty, just paste.', copyFail: "Couldn't copy. Check that the new window was filled in.",
-    noMark: "Can't find the agent/app markers. Make sure you pasted the AI's whole answer.",
-    noAgent: 'Nothing for an agent.', noApp: 'Nothing for an app.'
+    copied: 'Copied. If the new window is empty, just paste.', copiedApp: 'Copied. Paste it in.', copyFail: "Couldn't copy. Press and hold the request to copy it yourself.",
+    noMark: "Couldn't find the markers. Paste the AI's whole answer as is.",
+    noAgent: 'Nothing for an agent.', noApp: 'Nothing for an app.',
+    chips: [['Meeting notes', 'Every week: take the meeting recording, transcribe it, pull out decisions and to-dos, and post them to our Notion.'],
+            ['Blog posts', 'Every sponsored blog post: read the guide, pick photos, make a cover image, write the post and write a caption.'],
+            ['Scheduled posts', 'Schedule the Instagram posts and reels I already made to go out on set days and times.']]
   }
 };
 let L = 'ko';
 try { L = localStorage.getItem('lang') || ((navigator.language || '').startsWith('ko') ? 'ko' : 'en'); } catch { L = (navigator.language || '').startsWith('ko') ? 'ko' : 'en'; }
+
+/* ---- counting: event name + source only, never what anyone typed ---- */
+const GC_CODE = '';   /* GoatCounter site code, e.g. 'hajaelog'. Empty = nothing is sent. */
+const SRC = (() => { try { return (new URLSearchParams(location.search).get('src') || 'direct').replace(/[^a-z0-9-]/gi, '').slice(0, 40) || 'direct'; } catch { return 'direct'; } })();
+const sent = {};
+function track(ev, once = true) {
+  if (once && sent[ev]) return; sent[ev] = 1;
+  if (!GC_CODE) return;
+  try { new Image().src = 'https://' + GC_CODE + '.goatcounter.com/count?e=true&p=' + encodeURIComponent('app-or-agent/' + SRC + '/' + ev) + '&rnd=' + Math.random().toString(36).slice(2); } catch {}
+}
+
 const P = {
   ko: t => `업무 자동화를 같이 설계해 주세요. 아래는 제가 자동화하고 싶은 일이에요.
 
@@ -232,18 +273,45 @@ A request I can paste straight into Claude Code or Codex to build the app: only 
 const lang = t => /[\uac00-\ud7a3]/.test(t) ? 'ko' : 'en';
 const prompt = () => { const t = $('task').value.trim(); return t ? P[lang(t)](t) : ''; };
 const qurl = (base, q) => base + '?q=' + encodeURIComponent(q);
-async function copy(text, note) {
-  try { await navigator.clipboard.writeText(text); if (note) note.textContent = T[L].copied; }
-  catch { if (note) note.textContent = T[L].copyFail; }
+
+let toastTimer;
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function legacyCopy(text) {
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;'; document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  ta.remove(); return ok;
+}
+function copy(text, okMsg) {
+  if (!text) return;
+  let done = false;
+  const ok = () => { if (!done) { done = true; toast(okMsg || T[L].copied); } };
+  const fail = () => { if (!done) { done = true; toast(T[L].copyFail); } };
+  if (legacyCopy(text)) { ok(); return; }
+  try { navigator.clipboard.writeText(text).then(ok, fail); } catch { fail(); }
+}
+
+function setStep(id, state) { const el = $(id); el.classList.remove('todo', 'done'); if (state) el.classList.add(state); }
+let asked = false, parsed = false;
+function syncSteps() {
+  const has = !!$('task').value.trim();
+  setStep('st1', has ? 'done' : '');
+  setStep('st2', asked ? 'done' : (has ? '' : 'todo'));
+  setStep('st3', parsed ? 'done' : (asked || $('res').value.trim() ? '' : 'todo'));
 }
 function setLang(l) {
   L = l; try { localStorage.setItem('lang', l); } catch {}
   document.documentElement.lang = l;
-  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = T[l][e.dataset.t]; });
+  document.querySelectorAll('[data-t]').forEach(e => { if (e.id !== 's2sub') e.innerHTML = T[l][e.dataset.t]; });
   document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = T[l][e.dataset.ph]; });
   $('lKo').setAttribute('aria-pressed', l === 'ko'); $('lEn').setAttribute('aria-pressed', l === 'en');
-  $('n2').textContent = ''; $('n4').textContent = '';
-  syncRes();
+  $('chips').innerHTML = T[l].chips.map((c, i) => `<button type="button" class="chip" data-i="${i}">${c[0]}</button>`).join('');
+  $('n2').textContent = asked ? T[l].backHint : '';
+  syncAsk(); syncRes();
 }
 function syncAsk() {
   const q = prompt(), on = !!q;
@@ -251,37 +319,54 @@ function syncAsk() {
   $('copyQ').disabled = !on;
   $('goClaude').href = on ? qurl('https://claude.ai/new', q) : 'https://claude.ai/new';
   $('goGpt').href = on ? qurl('https://chatgpt.com/', q) : 'https://chatgpt.com/';
+  $('s2sub').textContent = on ? T[L].s2ready : T[L].s2sub;
+  syncSteps();
 }
+const clean = x => x.replace(/^[\s`*_>#:-]+|[\s`*_>#:-]+$/g, '').trim();
 function part(text, a, b) {
-  const i = text.indexOf(a); if (i < 0) return '';
+  const i = text.lastIndexOf(a); if (i < 0) return '';
   const rest = text.slice(i + a.length), j = rest.indexOf(b);
-  return (j < 0 ? rest : rest.slice(0, j)).replace(/^[`\s]+|[`\s]+$/g, '').trim();
+  return clean(j < 0 ? rest : rest.slice(0, j));
 }
 function syncRes() {
   const r = $('res').value;
   const ag = part(r, '===AGENT===', '===APP==='), ap = part(r, '===APP===', '===END===');
-  $('out').hidden = !(ag || ap);
-  $('n3').textContent = r.trim() && !(ag || ap) ? T[L].noMark : '';
+  const ok = !!(ag || ap);
+  $('out').hidden = !ok;
+  const n3 = $('n3'); n3.textContent = r.trim() && !ok ? T[L].noMark : ''; n3.classList.toggle('err', !!n3.textContent);
   $('agentTxt').textContent = ag || T[L].noAgent;
   $('appTxt').textContent = ap || T[L].noApp;
   $('agClaude').href = ag ? qurl('https://claude.ai/new', ag) : 'https://claude.ai/new';
   $('agGpt').href = ag ? qurl('https://chatgpt.com/', ag) : 'https://chatgpt.com/';
   $('agentTxt').dataset.v = ag; $('appTxt').dataset.v = ap;
+  if (ok) { parsed = true; track('paste-ok'); }
+  syncSteps();
 }
-$('task').addEventListener('input', syncAsk);
+$('task').addEventListener('input', () => { syncAsk(); if ($('task').value.trim()) track('input'); });
 $('res').addEventListener('input', syncRes);
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  $('task').value = T[L].chips[+b.dataset.i][1]; $('task').dispatchEvent(new Event('input', { bubbles: true })); $('task').focus();
+  track('chip-' + b.dataset.i);
+});
 $('lKo').addEventListener('click', () => setLang('ko'));
 $('lEn').addEventListener('click', () => setLang('en'));
-$('copyQ').addEventListener('click', () => copy(prompt(), $('n2')));
-for (const id of ['goClaude','goGpt']) $(id).addEventListener('click', () => copy(prompt(), $('n2')));
-for (const id of ['agClaude','agGpt']) $(id).addEventListener('click', () => copy($('agentTxt').dataset.v || '', null));
-for (const id of ['apCode','apCodex']) $(id).addEventListener('click', () => copy($('appTxt').dataset.v || '', $('n4')));
-setLang(L); syncAsk();
+const afterAsk = () => { asked = true; $('n2').textContent = T[L].backHint; syncSteps(); };
+$('copyQ').addEventListener('click', () => { copy(prompt()); afterAsk(); track('copy-prompt'); });
+$('goClaude').addEventListener('click', () => { copy(prompt()); afterAsk(); track('ai-claude'); });
+$('goGpt').addEventListener('click', () => { copy(prompt()); afterAsk(); track('ai-chatgpt'); });
+$('agClaude').addEventListener('click', () => { copy($('agentTxt').dataset.v); track('agent-claude'); });
+$('agGpt').addEventListener('click', () => { copy($('agentTxt').dataset.v); track('agent-chatgpt'); });
+$('apCode').addEventListener('click', () => { copy($('appTxt').dataset.v, T[L].copiedApp); track('app-claude-code'); });
+$('apCodex').addEventListener('click', () => { copy($('appTxt').dataset.v, T[L].copiedApp); track('app-codex'); });
+setLang(L);
+track('visit');
 const wm = $('wm');
 const fit = () => { const w = wm.parentElement.clientWidth; if (!w) return; wm.style.fontSize = '100px'; const r = wm.getBoundingClientRect().width; if (r) wm.style.fontSize = (100 * w / r).toFixed(2) + 'px'; };
 const wmo = new ResizeObserver(fit); wmo.observe(wm.parentElement);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 fit();
+
 }
 </script>
 </body>
