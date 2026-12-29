@@ -117,7 +117,7 @@ footer .page{padding-top:24px;padding-bottom:32px}
     <div class="card step">
     <div class="chips" id="chips"></div>
     <textarea id="task" data-ph="ph1" placeholder="예: 매주 회의록 정리해서 팀에 공유하는 일. 녹음 파일 받기, 받아 적기, 결정 사항 뽑기, 노션에 올리기…"></textarea>
-    <p class="fine"><span data-t="sendNote">버튼을 누르면 입력한 내용이 질문에 담겨 Claude 또는 ChatGPT로 넘어가요.</span> <span id="privacy" data-t="privacy"></span></p>
+    <p class="fine"><span data-t="sendNote">입력한 내용은 이 페이지 어디에도 저장되지 않아요.</span> <span id="privacy" data-t="privacy">버튼을 누를 때만 질문에 담겨 Claude 또는 ChatGPT로 넘어가요.</span></p>
     </div>
     </div>
   </section>
@@ -186,7 +186,7 @@ const T = {
     sameK: '매번 똑같은 일', app: '앱', appD: 'Claude Code나 Codex로 만들어서 버튼 하나로 돌려요',
     diffK: '매번 다른 일', agent: '에이전트', agentD: 'Claude나 ChatGPT에게 그때그때 맡겨요',
     s1: '자동화하고 싶은 일을 자유롭게 작성', ph1: '예: 매주 회의록 정리해서 팀에 공유하는 일. 녹음 파일 받기, 받아 적기, 결정 사항 뽑기, 노션에 올리기…',
-    sendNote: '버튼을 누르면 입력한 내용이 질문에 담겨 Claude 또는 ChatGPT로 넘어가요.', privacy: '',
+    sendNote: '입력한 내용은 이 페이지 어디에도 저장되지 않아요.', privacy: '버튼을 누를 때만 질문에 담겨 Claude 또는 ChatGPT로 넘어가요.',
     s2: 'AI에게 역할 구분 요청', s2sub: '1번을 작성해야 실행 가능합니다', s2ready: '버튼을 누르면 Claude나 ChatGPT가 열리고 질문이 복사돼요. 입력칸이 비어 있으면 붙여 넣어 주세요.',
     askClaude: 'Claude에게 요청', askGpt: 'ChatGPT에게 요청', copyQ: '질문만 복사',
     backHint: 'AI 답변이 나오면 전체를 복사해서 이 페이지로 돌아와 3번에 붙여 넣어 주세요.',
@@ -208,7 +208,7 @@ const T = {
     sameK: 'Same every time', app: 'App', appD: 'Build it with Claude Code or Codex, then run it with one click',
     diffK: 'Different every time', agent: 'Agent', agentD: 'Hand it to Claude or ChatGPT each time',
     s1: 'Write freely what you want to automate', ph1: 'e.g. Turning weekly meeting recordings into notes: get the audio, transcribe it, pull out decisions, post to Notion…',
-    sendNote: 'When you tap a button, what you wrote goes to Claude or ChatGPT inside the prompt.', privacy: '',
+    sendNote: 'Nothing you type is saved anywhere on this page.', privacy: 'It only goes to Claude or ChatGPT, inside the prompt, when you tap a button.',
     s2: 'Ask AI to split the roles', s2sub: 'Fill in step 1 first', s2ready: 'Tapping a button opens Claude or ChatGPT and copies the prompt. If the box is empty, just paste.',
     askClaude: 'Ask Claude', askGpt: 'Ask ChatGPT', copyQ: 'Copy prompt only',
     backHint: "When the AI answers, copy the whole answer, come back here and paste it into step 3.",
@@ -227,16 +227,6 @@ const T = {
 };
 let L = 'ko';
 try { L = localStorage.getItem('lang') || ((navigator.language || '').startsWith('ko') ? 'ko' : 'en'); } catch { L = (navigator.language || '').startsWith('ko') ? 'ko' : 'en'; }
-
-/* ---- counting: event name + source only, never what anyone typed ---- */
-const GC_CODE = '';   /* GoatCounter site code, e.g. 'hajaelog'. Empty = nothing is sent. */
-const SRC = (() => { try { return (new URLSearchParams(location.search).get('src') || 'direct').replace(/[^a-z0-9-]/gi, '').slice(0, 40) || 'direct'; } catch { return 'direct'; } })();
-const sent = {};
-function track(ev, once = true) {
-  if (once && sent[ev]) return; sent[ev] = 1;
-  if (!GC_CODE) return;
-  try { new Image().src = 'https://' + GC_CODE + '.goatcounter.com/count?e=true&p=' + encodeURIComponent('app-or-agent/' + SRC + '/' + ev) + '&rnd=' + Math.random().toString(36).slice(2); } catch {}
-}
 
 const P = {
   ko: t => `업무 자동화를 같이 설계해 주세요. 아래는 제가 자동화하고 싶은 일이에요.
@@ -339,28 +329,26 @@ function syncRes() {
   $('agClaude').href = ag ? qurl('https://claude.ai/new', ag) : 'https://claude.ai/new';
   $('agGpt').href = ag ? qurl('https://chatgpt.com/', ag) : 'https://chatgpt.com/';
   $('agentTxt').dataset.v = ag; $('appTxt').dataset.v = ap;
-  if (ok) { parsed = true; track('paste-ok'); }
+  if (ok) parsed = true;
   syncSteps();
 }
-$('task').addEventListener('input', () => { syncAsk(); if ($('task').value.trim()) track('input'); });
+$('task').addEventListener('input', () => { syncAsk(); });
 $('res').addEventListener('input', syncRes);
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   $('task').value = T[L].chips[+b.dataset.i][1]; $('task').dispatchEvent(new Event('input', { bubbles: true })); $('task').focus();
-  track('chip-' + b.dataset.i);
 });
 $('lKo').addEventListener('click', () => setLang('ko'));
 $('lEn').addEventListener('click', () => setLang('en'));
 const afterAsk = () => { asked = true; $('n2').textContent = T[L].backHint; syncSteps(); };
-$('copyQ').addEventListener('click', () => { copy(prompt()); afterAsk(); track('copy-prompt'); });
-$('goClaude').addEventListener('click', () => { copy(prompt()); afterAsk(); track('ai-claude'); });
-$('goGpt').addEventListener('click', () => { copy(prompt()); afterAsk(); track('ai-chatgpt'); });
-$('agClaude').addEventListener('click', () => { copy($('agentTxt').dataset.v); track('agent-claude'); });
-$('agGpt').addEventListener('click', () => { copy($('agentTxt').dataset.v); track('agent-chatgpt'); });
-$('apCode').addEventListener('click', () => { copy($('appTxt').dataset.v, T[L].copiedApp); track('app-claude-code'); });
-$('apCodex').addEventListener('click', () => { copy($('appTxt').dataset.v, T[L].copiedApp); track('app-codex'); });
+$('copyQ').addEventListener('click', () => { copy(prompt()); afterAsk(); });
+$('goClaude').addEventListener('click', () => { copy(prompt()); afterAsk(); });
+$('goGpt').addEventListener('click', () => { copy(prompt()); afterAsk(); });
+$('agClaude').addEventListener('click', () => { copy($('agentTxt').dataset.v); });
+$('agGpt').addEventListener('click', () => { copy($('agentTxt').dataset.v); });
+$('apCode').addEventListener('click', () => { copy($('appTxt').dataset.v, T[L].copiedApp); });
+$('apCodex').addEventListener('click', () => { copy($('appTxt').dataset.v, T[L].copiedApp); });
 setLang(L);
-track('visit');
 const wm = $('wm');
 const fit = () => { const w = wm.parentElement.clientWidth; if (!w) return; wm.style.fontSize = '100px'; const r = wm.getBoundingClientRect().width; if (r) wm.style.fontSize = (100 * w / r).toFixed(2) + 'px'; };
 const wmo = new ResizeObserver(fit); wmo.observe(wm.parentElement);
