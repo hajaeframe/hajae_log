@@ -4,11 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>앱일까 에이전트일까</title>
+<meta name="description" content="하고 싶은 일을 적으면, 앱이 할 일과 에이전트가 할 일로 나눠 드려요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HAJAE_LOG">
+<meta property="og:title" content="앱일까 에이전트일까">
+<meta property="og:description" content="하고 싶은 일을 적으면, 앱이 할 일과 에이전트가 할 일로 나눠 드려요.">
+<meta property="og:url" content="https://hajaeframe.github.io/hajae_log/app-or-agent/">
+<meta property="og:image" content="https://hajaeframe.github.io/hajae_log/app-or-agent/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
 <meta name="claude:search" content="자동화하고 싶은 일을 적으면 Claude나 ChatGPT가 단계를 나눠 앱이 할 일과 에이전트가 할 일로 구분해 주는 도구 페이지. 결과를 붙여 넣으면 에이전트 요청문과 Claude Code·Codex용 앱 만들기 요청문을 각각 보내는 버튼이 나온다. 연한 회청색 바탕에 흰 카드, 파란 버튼으로 된 3단계 워크시트이고 한국어와 영어로 바꿔 볼 수 있다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Syne:wght@800&display=swap">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#F4F6FA,#0F1013);--surface:light-dark(#FFFFFF,#17191E);--text:light-dark(#16213A,#ECEEF2);--text-2:light-dark(#5B6478,#A3A9B5);--text-3:light-dark(#6E7789,#8C929E);--text-4:light-dark(#B3BACA,#50555F);
 --border:light-dark(#E4E8F0,#262A31);--border-strong:light-dark(#D3D9E5,#333842);--row:light-dark(#F7F8FB,#1C1F25);
 --primary:light-dark(#1F5BFF,#6E9BFF);--primary-hover:light-dark(#1449E0,#8CB0FF);--primary-weak:light-dark(#EEF3FF,rgba(110,155,255,.14));--primary-line:light-dark(#C9D7FF,rgba(110,155,255,.38));
@@ -23,8 +34,12 @@ a{color:var(--primary)}
 .logo{font-family:'Syne','IBM Plex Sans KR',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
 .lang{display:flex;align-items:center;gap:2px;font-family:'Syne','IBM Plex Sans KR',sans-serif;font-size:13px;font-weight:800;letter-spacing:.02em}
 .lang i{font-style:normal;font-weight:400;color:var(--text-4)}
-.lang button{min-width:40px;min-height:44px;border:0;background:transparent;color:var(--text-3);font:inherit;cursor:pointer;transition:color .15s}
-.lang button[aria-pressed=true]{color:var(--text)}
+.lang{min-height:44px;padding:0 6px;border:0;background:transparent;color:var(--text-3);cursor:pointer;gap:6px}
+.lang span{transition:color .15s}.lang span.on{color:var(--text)}.lang:hover span:not(.on){color:var(--text-2)}
+.gnb-r{display:flex;align-items:center;gap:4px}
+.theme-btn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--text-2);transition:background .15s}
+.theme-btn:hover{background:var(--gray-weak)}
+.theme-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .hero{padding:40px 0 36px}
 h1{margin:0;font-size:clamp(28px,5.6vw,40px);line-height:1.32;font-weight:700;letter-spacing:-.03em}
 h1 em{font-style:normal;color:var(--primary)}
@@ -88,13 +103,14 @@ footer .page{padding-top:24px;padding-bottom:32px}
 .wm{margin:0;overflow:hidden}
 .copy{margin:28px 0 0;font-size:13px;color:var(--text-3)}
 @media(max-width:600px){.sheet{border-radius:24px;padding:28px 0 40px}.line,.out{grid-template-columns:minmax(0,1fr)}.btn{flex:1 1 auto}section{column-gap:12px}.caution{padding-left:44px}.step{padding:14px}}
-@media(prefers-reduced-motion:reduce){.btn,.lang button,.card{transition:none}}
+@media(max-width:600px){.lang i,.lang span.on{display:none}.lang span:not(.on){padding:3px 9px;border:1px solid var(--border-strong);border-radius:999px;color:var(--text);line-height:1.4}}
+@media(prefers-reduced-motion:reduce){.btn,.lang span,.card,.theme-btn{transition:none}}
 </style>
 </head>
 <body>
 <header class="gnb">
   <span class="logo">HAJAE_LOG</span>
-  <div class="lang" role="group" aria-label="Language"><button type="button" id="lKo" aria-pressed="true">KO</button><i aria-hidden="true">|</i><button type="button" id="lEn" aria-pressed="false">EN</button></div>
+  <div class="gnb-r"><button type="button" class="lang" id="langSeg" aria-label="언어 바꾸기 KO / EN"><span data-lang="ko">KO</span><i aria-hidden="true">|</i><span data-lang="en">EN</span></button><button type="button" class="theme-btn" id="themeBtn"></button></div>
 </header>
 <div class="page">
   <div class="hero">
@@ -298,7 +314,8 @@ function setLang(l) {
   document.documentElement.lang = l;
   document.querySelectorAll('[data-t]').forEach(e => { if (e.id !== 's2sub') e.innerHTML = T[l][e.dataset.t]; });
   document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = T[l][e.dataset.ph]; });
-  $('lKo').setAttribute('aria-pressed', l === 'ko'); $('lEn').setAttribute('aria-pressed', l === 'en');
+  document.querySelectorAll('#langSeg span').forEach(x => x.classList.toggle('on', x.dataset.lang === l));
+  paintTheme();
   $('chips').innerHTML = T[l].chips.map((c, i) => `<button type="button" class="chip" data-i="${i}">${c[0]}</button>`).join('');
   $('n2').textContent = asked ? T[l].backHint : '';
   syncAsk(); syncRes();
@@ -338,8 +355,20 @@ $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   $('task').value = T[L].chips[+b.dataset.i][1]; $('task').dispatchEvent(new Event('input', { bubbles: true })); $('task').focus();
 });
-$('lKo').addEventListener('click', () => setLang('ko'));
-$('lEn').addEventListener('click', () => setLang('en'));
+$('langSeg').addEventListener('click', () => setLang(L === 'ko' ? 'en' : 'ko'));
+const SUN = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4"/></svg>';
+const MOON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9Z"/></svg>';
+function paintTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const b = $('themeBtn'); b.innerHTML = dark ? SUN : MOON;
+  b.title = dark ? (L === 'ko' ? '밝은 화면으로' : 'Light mode') : (L === 'ko' ? '어두운 화면으로' : 'Dark mode');
+  b.setAttribute('aria-label', b.title);
+}
+$('themeBtn').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t); } catch {}
+  paintTheme();
+});
 const afterAsk = () => { asked = true; $('n2').textContent = T[L].backHint; syncSteps(); };
 $('copyQ').addEventListener('click', () => { copy(prompt()); afterAsk(); });
 $('goClaude').addEventListener('click', () => { copy(prompt()); afterAsk(); });
